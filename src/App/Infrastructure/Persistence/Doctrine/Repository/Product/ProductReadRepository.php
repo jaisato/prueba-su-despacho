@@ -72,6 +72,16 @@ class ProductReadRepository implements \App\Domain\Repository\Doctrine\Product\P
             $qb->addOrderBy('product.updatedOn', 'DESC');
         }
 
+        // Desempate por la clave primaria, que es única: las fechas se guardan
+        // con precisión de segundos y los productos creados (o editados) en el
+        // mismo segundo empatan. Con LIMIT/OFFSET, MySQL resuelve los empates
+        // como le conviene en cada consulta, así que un producto salía en dos
+        // páginas del listado y otro en ninguna. Con un orden total cada página
+        // es un trozo distinto del mismo listado.
+        if ($orderBy === null || ! $orderBy->fieldsContain('id')) {
+            $qb->addOrderBy('product.id', 'ASC');
+        }
+
         return $qb->getQuery()->getResult();
     }
 
