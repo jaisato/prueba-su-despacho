@@ -127,6 +127,20 @@ el array `server`, donde BrowserKit espera `HTTP_AUTHORIZATION`: el token nunca
 viajaba y el test pasaba gracias a la sesión. Corregido, y añadido un caso que
 comprueba que sin token la respuesta es 401/403.
 
+## Límite de intentos en el login (añadido)
+
+`POST /api/login` no tenía límite de intentos: cualquiera podía probar
+contraseñas contra una cuenta a la velocidad del servidor, y el alta pública
+deja saber qué emails existen. El firewall `api_auth` lleva ahora
+`login_throttling` (con `symfony/rate-limiter`): cinco intentos fallidos por
+minuto para cada email desde una misma dirección y 25 por dirección sea cual sea
+el email (el limitador por defecto de Symfony; un login correcto pone a cero el
+del email, no el de la dirección). Superado el límite, el login responde 401
+«Too many failed login attempts» hasta que pasa el minuto, también con la
+contraseña buena. Los contadores viven en el pool `cache.rate_limiter`
+(`cache.app`, en disco): con varios servidores conviene llevarlo a un almacén
+compartido (Redis) para que el límite sea uno y no uno por máquina.
+
 ## Secretos en el repositorio
 
 `.env` incluye valores reales de `APP_SECRET`, `JWT_PASSPHRASE` y las
