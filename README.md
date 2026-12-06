@@ -38,7 +38,7 @@ A continuación se definen los endpoints por orden de ejecución:
   - '/api/login' (POST): una vez creado algún usuario, este endpoint permite crear un token JWT para la autenticación de un usuario en concreto.
 - Productos:
   - '/api/form/{tipoForm}' (POST): en este endpoint se puede enviar un formulario para crear un producto nueva. Nota: hay que estar autenticado. Para autenticarse en API Platform, ejecutar el endpoint de /login y copiar el token generado en la respuesta. Después clicar en el botón de 'Authorize', pegar el token copiado y confirmar autenticación clicando el botón 'Authorize'.
-  - '/api/productos/{pagina}/{resultadosPorPagina}': endpoint para listar los productos creados con páginación. Parámetros: en la URL se incluyen los parámetros de {pagina} y {resultadosPorPagina} para la paginación y son obligatorios. Hay 2 parámetros más opcionales, vía query, donde se puede especificar el 'orden' de los resultados y otro para filtar los productos por nombre (name).
+  - '/api/productos/{pagina}/{resultadosPorPagina}': endpoint para listar los productos creados con páginación. Parámetros: en la URL se incluyen los parámetros de {pagina} y {resultadosPorPagina} para la paginación y son obligatorios. Hay 2 parámetros más opcionales, vía query, donde se puede especificar el 'orden' de los resultados y otro para filtar los productos por nombre (name). El bloque `paginacion` trae los enlaces a la página `anterior` y `siguiente` y, en `paginas`, como mucho 10 páginas consecutivas alrededor de la actual (no todas las del listado).
 
 ## Tests
 

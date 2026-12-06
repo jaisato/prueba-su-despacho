@@ -10,11 +10,26 @@ use Api\Infrastructure\Service\Paginacion\PaginacionService;
 use App\Domain\ValueObject\Quantity;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+use function intdiv;
+use function max;
 use function min;
 use function round;
 
 final class PaginacionNumeradaDto extends PaginacionDto
 {
+    /**
+     * Cuántas páginas enumera `paginas` como mucho: una ventana de páginas
+     * consecutivas alrededor de la actual (ver ventana()).
+     *
+     * Enumeraba todas. El listado es público y el tamaño de página lo elige
+     * quien llama (desde 1), así que `/api/productos/1/1` sobre un catálogo
+     * de N productos generaba N URLs y un JSON proporcional al tamaño de la
+     * tabla en cada petición: con 100.000 productos, 100.000 enlaces para
+     * enseñar uno. La ventana deja la respuesta acotada sea cual sea el
+     * catálogo; `anterior` y `siguiente` siguen llevando a las contiguas.
+     */
+    public const PAGINAS_EN_LA_VENTANA = 10;
+
     public int $paginaActual;
 
     private function __construct(
@@ -101,8 +116,10 @@ final class PaginacionNumeradaDto extends PaginacionDto
             );
         }
 
+        [$primera, $ultima] = self::ventana($paginaActual, $numeroPaginas);
+
         $paginas = [];
-        for ($i = 1; $i <= $numeroPaginas; $i++) {
+        for ($i = $primera; $i <= $ultima; $i++) {
             $paginas[] = new PaginacionNumeradaItemDto(
                 $i,
                 self::buildPageUrl(
@@ -128,6 +145,24 @@ final class PaginacionNumeradaDto extends PaginacionDto
         $dto->paginaActual = $paginaActual;
 
         return $dto;
+    }
+
+    /**
+     * La primera y la última de las páginas que enumera `paginas`: como mucho
+     * PAGINAS_EN_LA_VENTANA consecutivas, con la actual lo más centrada
+     * posible, y pegadas al principio o al final del listado cuando la actual
+     * está cerca de uno de los dos extremos (o más allá de la última).
+     *
+     * @return array{int, int}
+     */
+    private static function ventana(int $paginaActual, int $numeroPaginas): array
+    {
+        $primera = max(1, min(
+            $paginaActual - intdiv(self::PAGINAS_EN_LA_VENTANA, 2),
+            $numeroPaginas - self::PAGINAS_EN_LA_VENTANA + 1
+        ));
+
+        return [$primera, min($numeroPaginas, $primera + self::PAGINAS_EN_LA_VENTANA - 1)];
     }
 
     public static function buildPageUrl(
