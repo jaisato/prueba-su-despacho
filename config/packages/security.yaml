@@ -27,6 +27,17 @@ security:
                 password_path: password
                 success_handler: Api\Infrastructure\Security\Authenticator\CustomAuthenticationSuccessHandler
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            # Without a limit, anyone could try passwords against an account
+            # at the speed of the server. Five failed tries a minute per email
+            # and address, and 25 per address whatever the email (Symfony's
+            # default login limiter); a successful login clears the count of
+            # its email, not the one of the address, which is what bounds how
+            # many accounts a client may try. Once over, the login answers 401
+            # "Too many failed login attempts" until the minute is up, the
+            # right password included.
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
 
         # Everything else under the API prefix. The pattern used to be
         # ^/area-usuario/, which no route has ever matched: routes are mounted
